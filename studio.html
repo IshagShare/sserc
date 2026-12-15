@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>杂志封面工作室 · 山山而川Sserc</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var r = document.documentElement, pref = null, lang = null;
+      try { pref = localStorage.getItem("theme"); lang = localStorage.getItem("lang"); } catch (e) {}
+      var sys = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      r.dataset.theme = (pref === "light" || pref === "dark") ? pref : sys;
+      r.dataset.lang = (lang === "en" || lang === "zh") ? lang : "zh";
+      r.lang = r.dataset.lang === "zh" ? "zh-Hans" : "en";
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/studio.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="index" aria-label="作品目录"></aside>
+    <div class="content">
+      <header class="topbar"></header>
+      <div class="side" aria-hidden="true"></div>
+      <main class="studio-main">
+        <header class="studio-head">
+          <div>
+            <h1>
+              <span data-l="zh" lang="zh-Hans">杂志封面工作室</span>
+              <span data-l="en" lang="en">Magazine Cover Studio</span>
+            </h1>
+            <p>
+              <span data-l="zh" lang="zh-Hans">点击左侧或上方分类与照片即可直接呈现在下方杂志封面中，自动匹配摄影师调色风格并生成排版，支持导出高清图片。</span>
+              <span data-l="en" lang="en">Click any category or photograph below to load it directly into the magazine cover, grade in a photographer's palette, and export.</span>
+            </p>
+          </div>
+          <div class="studio-actions">
+            <label class="s-btn">
+              <span data-l="zh" lang="zh-Hans">导入本地原片</span>
+              <span data-l="en" lang="en">Import RAW / JPG</span>
+              <input id="fileInput" type="file" accept="image/*,.arw,.ARW,.cr2,.CR2,.cr3,.CR3,.dng,.DNG,.nef,.NEF,.orf,.ORF,.raf,.RAF,.rw2,.RW2" hidden>
+            </label>
+            <select id="exportFormat" class="s-select" aria-label="导出格式">
+              <option value="image/jpeg|0.95|2">JPG 超清 (2400×3200)</option>
+              <option value="image/png|1.0|2">PNG 无损 (2400×3200)</option>
+              <option value="image/jpeg|0.85|1.5">JPG 轻量 (1800×2400)</option>
+              <option value="image/webp|0.92|2">WEBP (2400×3200)</option>
+            </select>
+            <button id="exportBtn" type="button" class="s-btn s-btn-primary">
+              <span data-l="zh" lang="zh-Hans">导出封面</span>
+              <span data-l="en" lang="en">Export cover</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="picker-wrap" aria-label="按分类选片">
+          <div id="groupTabs" class="picker-groups" role="group"></div>
+          <div id="seriesTabs" class="picker-series" role="group"></div>
+          <div id="pickerStrip" class="picker-strip"></div>
+        </section>
+
+        <div class="studio-grid">
+          <div class="studio-panel">
+            <!-- 1. Magazine Template -->
+            <section class="s-sec">
+              <div class="s-sec-head">
+                <h2><span data-l="zh" lang="zh-Hans">杂志模板</span><span data-l="en" lang="en">Template</span></h2>
+                <button id="aiRegenBtn" type="button" class="s-link">
+                  <span data-l="zh" lang="zh-Hans">AI 重新生成文案</span>
+                  <span data-l="en" lang="en">Regenerate copy</span>
+                </button>
+              </div>
+              <div id="styleButtons" class="tpl-seg" role="group"></div>
+              <div id="aiStatusLine" class="s-hint"></div>
+            </section>
+
+            <!-- 2. Photographer Color Grading -->
+            <section class="s-sec">
+              <div class="s-sec-head">
+                <h2><span data-l="zh" lang="zh-Hans">摄影师风格调色</span><span data-l="en" lang="en">Photographer grade</span></h2>
+                <button id="resetToneBtn" type="button" class="s-link">
+                  <span data-l="zh" lang="zh-Hans">重置影调</span>
+                  <span data-l="en" lang="en">Reset tone</span>
+                </button>
+              </div>
+              <div id="recPills" class="rec-row"></div>
+              <select id="inFilter" class="s-select" aria-label="摄影师风格">
+                <option value="none">原片真实色彩 (不套用风格)</option>
+                <option value="fuji_air">日系空气感 · 富士胶片 (&amp;Premium)</option>
+                <option value="popeye_film">日杂街拍 · 复古胶片暖绿 (POPEYE)</option>
+                <option value="thomas">托马斯 (Thomas看看世界) · 雪山通透冷暖对比</option>
+                <option value="qingshan">B站青山摄影 · 青绿山水电影感</option>
+                <option value="brookeholm">Brooke Holm · 极简高空矿物几何</option>
+                <option value="hannes">Hannes Becker · 德系暗调阿尔卑斯</option>
+                <option value="esseiva">Jennifer Esseiva · 瑞士冷雾诗意山峦</option>
+                <option value="jakob">Jakob Lilja-Ruiz · Kodak Portra 400 胶片</option>
+                <option value="zanini">Sara Zanini · 意式暖阳画册质感</option>
+                <option value="samalive">samalive · 都市夜色电影质感</option>
+                <option value="adrian">Adrian Vila (aows) · 西班牙极简高反差黑白</option>
+                <option value="thaddaeus">Thaddäus Biberauer · 奥地利梦幻柔光</option>
+              </select>
+              <div class="slider-row">
+                <div class="top"><span>风格融合强度</span><span id="valIntensity" class="val">70%</span></div>
+                <input id="inIntensity" type="range" min="0" max="100" step="5" value="70">
+              </div>
+              <div class="sliders-2">
+                <div class="slider-row">
+                  <div class="top"><span>曝光</span><span id="valExp" class="val">0.00 EV</span></div>
+                  <input id="inExp" type="range" min="-1" max="1" step="0.05" value="0">
+                </div>
+                <div class="slider-row">
+                  <div class="top"><span>对比度</span><span id="valCon" class="val">0</span></div>
+                  <input id="inCon" type="range" min="-50" max="50" step="2" value="0">
+                </div>
+                <div class="slider-row">
+                  <div class="top"><span>饱和度</span><span id="valSat" class="val">0</span></div>
+                  <input id="inSat" type="range" min="-50" max="50" step="2" value="0">
+                </div>
+                <div class="slider-row">
+                  <div class="top"><span>色温</span><span id="valTemp" class="val">0</span></div>
+                  <input id="inTemp" type="range" min="-50" max="50" step="2" value="0">
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. Copy Fields -->
+            <section class="s-sec">
+              <div class="s-sec-head">
+                <h2><span data-l="zh" lang="zh-Hans">封面文案</span><span data-l="en" lang="en">Editorial copy</span></h2>
+              </div>
+              <div class="fields-2">
+                <div class="field span2"><label for="inMasthead">主刊头 Masthead</label><input id="inMasthead" class="s-input" type="text"></div>
+                <div class="field span2"><label for="inTitle">封面大标题 Headline</label><input id="inTitle" class="s-input" type="text"></div>
+                <div class="field span2"><label for="inSub">副标题 Subtitle</label><input id="inSub" class="s-input" type="text"></div>
+                <div class="field"><label for="inTag">期号徽标 Tag</label><input id="inTag" class="s-input" type="text"></div>
+                <div class="field"><label for="inCredit">摄影署名 Byline</label><input id="inCredit" class="s-input" type="text"></div>
+              </div>
+            </section>
+
+            <!-- 4. Framing & Advanced -->
+            <section class="s-sec">
+              <div class="s-sec-head">
+                <h2><span data-l="zh" lang="zh-Hans">画面构图</span><span data-l="en" lang="en">Framing</span></h2>
+                <button id="resetFrameBtn" type="button" class="s-link">
+                  <span data-l="zh" lang="zh-Hans">重置构图</span>
+                  <span data-l="en" lang="en">Reset crop</span>
+                </button>
+              </div>
+              <div class="sliders-3">
+                <div class="slider-row">
+                  <div class="top"><span>缩放</span><span id="valZoom" class="val">1.00x</span></div>
+                  <input id="inZoom" type="range" min="1" max="2.2" step="0.02" value="1">
+                </div>
+                <div class="slider-row">
+                  <div class="top"><span>水平</span><span id="valPanX" class="val">0%</span></div>
+                  <input id="inPanX" type="range" min="-50" max="50" step="1" value="0">
+                </div>
+                <div class="slider-row">
+                  <div class="top"><span>垂直</span><span id="valPanY" class="val">0%</span></div>
+                  <input id="inPanY" type="range" min="-50" max="50" step="1" value="0">
+                </div>
+              </div>
+              <div class="check-row">
+                <label><input id="inBarcode" type="checkbox" checked> 显示条形码与刊号</label>
+                <label><input id="inGrain" type="checkbox" checked> 纸张与胶片颗粒</label>
+                <details class="adv-box">
+                  <summary>连接 Gemini Vision Key (可选)</summary>
+                  <div class="adv-in">
+                    <input id="geminiKeyInput" class="s-input" type="password" placeholder="粘贴 Gemini API Key (仅在本地浏览器生效)">
+                  </div>
+                </details>
+              </div>
+            </section>
+          </div>
+
+          <div class="studio-stage">
+            <div class="canvas-frame">
+              <canvas id="coverCanvas" width="1200" height="1600"></canvas>
+            </div>
+            <div class="stage-meta">
+              <span id="activePhotoInfo"></span>
+              <span id="rawBadge"></span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="data/site.js"></script>
+  <script src="assets/studio.js"></script>
+</body>
+</html>

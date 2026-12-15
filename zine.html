@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>电子 Zine 小书 · 山山而川Sserc</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var r = document.documentElement, pref = null, lang = null;
+      try { pref = localStorage.getItem("theme"); lang = localStorage.getItem("lang"); } catch (e) {}
+      var sys = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      r.dataset.theme = (pref === "light" || pref === "dark") ? pref : sys;
+      r.dataset.lang = (lang === "en" || lang === "zh") ? lang : "zh";
+      r.lang = r.dataset.lang === "zh" ? "zh-Hans" : "en";
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/zine.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="index" aria-label="作品目录"></aside>
+    <div class="content">
+      <header class="topbar"></header>
+      <div class="side" aria-hidden="true"></div>
+
+      <main class="zine-main">
+        <header class="zine-head">
+          <div>
+            <h1>
+              <span data-l="zh" lang="zh-Hans">电子 Zine 小书</span>
+              <span data-l="en" lang="en">Zine Book Studio</span>
+            </h1>
+            <p>
+              <span data-l="zh" lang="zh-Hans">类似 Flipin 与 WalkColor：选定地点或相册一键装订成书，自由切换 8 种纸媒版式、纸张质感与智能取色，支持 3D 翻阅与印刷级 PDF / 对开大图导出。</span>
+              <span data-l="en" lang="en">Flipin &amp; WalkColor inspired zine maker: auto-bind locations into tactile little books, style paper stocks &amp; palettes, flip in 3D, or export print-ready PDF &amp; spreads.</span>
+            </p>
+          </div>
+          <div class="zine-nav-actions">
+            <div class="zine-tabs" role="tablist">
+              <button type="button" data-view="shelf" aria-pressed="true">我的书架</button>
+              <button type="button" data-view="editor" aria-pressed="false">图文排版</button>
+              <button type="button" id="openFlipBtn">3D 翻阅</button>
+            </div>
+            <button type="button" id="exportSpreadBtn" class="z-btn">导出对开大图</button>
+            <button type="button" id="printPdfBtn" class="z-btn z-btn-primary">打印 / 导出 PDF</button>
+          </div>
+        </header>
+
+        <!-- VIEW 1: SHELF -->
+        <section id="shelfView" class="zine-view">
+          <div class="shelf-toolbar">
+            <div class="shelf-gen">
+              <label for="quickLocSelect">一键按拍摄地点成书：</label>
+              <select id="quickLocSelect" class="z-select"></select>
+              <button type="button" id="quickGenBtn" class="z-btn z-btn-primary">一键生成小书</button>
+            </div>
+            <button type="button" id="newBlankZineBtn" class="z-btn">+ 新建空白小书</button>
+          </div>
+          <div id="shelfGrid" class="shelf-grid"></div>
+        </section>
+
+        <!-- VIEW 2: EDITOR -->
+        <section id="editorView" class="zine-view" hidden>
+          <div class="zine-picker">
+            <div class="zine-picker-top">
+              <span id="activeBookBadge" class="book-badge"></span>
+              <div class="zine-picker-controls">
+                <select id="pickerSeriesSel" class="z-select" aria-label="选择相册系列"></select>
+                <label class="z-btn">
+                  导入本地照片
+                  <input id="zineLocalFile" type="file" accept="image/*" hidden>
+                </label>
+                <div class="slot-seg" role="group" aria-label="当前填充槽位">
+                  <span>点选填入：</span>
+                  <button type="button" data-slot="0" aria-pressed="true">图 1</button>
+                  <button type="button" data-slot="1" aria-pressed="false">图 2</button>
+                  <button type="button" data-slot="2" aria-pressed="false">图 3</button>
+                </div>
+              </div>
+            </div>
+            <div id="zinePhotoStrip" class="zine-photo-strip"></div>
+          </div>
+
+          <div class="zine-workspace">
+            <div class="spread-column">
+              <div class="spread-toolbar">
+                <span id="spreadLabel" class="spread-label"></span>
+                <div class="spread-nav">
+                  <button type="button" id="prevSpreadBtn" class="z-btn">← 上一跨页</button>
+                  <button type="button" id="nextSpreadBtn" class="z-btn">下一跨页 →</button>
+                </div>
+              </div>
+              <div id="spreadStage" class="spread-stage"></div>
+              <div class="page-strip-wrap">
+                <div id="pageStrip" class="page-strip"></div>
+                <div class="page-strip-actions">
+                  <button type="button" id="addPageBtn" class="z-btn">+ 新增内页</button>
+                  <button type="button" id="movePageLeftBtn" class="z-btn" title="前移一页">← 前移</button>
+                  <button type="button" id="movePageRightBtn" class="z-btn" title="后移一页">后移 →</button>
+                  <button type="button" id="delPageBtn" class="z-btn">删除当前页</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="zine-inspector">
+              <section class="z-sec">
+                <div class="z-sec-head">
+                  <h2>整本信息</h2>
+                  <span id="saveStatus" class="z-hint">已同步</span>
+                </div>
+                <div class="z-fields">
+                  <div class="z-field">
+                    <label for="bookTitleInput">小书标题</label>
+                    <input id="bookTitleInput" class="z-input" type="text">
+                  </div>
+                  <div class="z-field">
+                    <label for="bookSubInput">副标题 / 副刊语</label>
+                    <input id="bookSubInput" class="z-input" type="text">
+                  </div>
+                </div>
+              </section>
+
+              <section class="z-sec">
+                <div class="z-sec-head">
+                  <h2>单页版式</h2>
+                  <button type="button" id="applyPaperAllBtn" class="z-link">纸色应用到整本</button>
+                </div>
+                <div id="tplButtons" class="z-seg"></div>
+              </section>
+
+              <section class="z-sec" id="cropSec">
+                <div class="z-sec-head">
+                  <h2 id="cropSlotLabel">照片位置与缩放（图 1）</h2>
+                  <button type="button" id="resetCropBtn" class="z-link">重置位置</button>
+                </div>
+                <div class="z-crop-grid">
+                  <label class="z-crop-row">
+                    <span>左右 <b id="cropXVal">50%</b></span>
+                    <input id="cropXInput" type="range" min="0" max="100" step="1" value="50">
+                  </label>
+                  <label class="z-crop-row">
+                    <span>上下 <b id="cropYVal">50%</b></span>
+                    <input id="cropYInput" type="range" min="0" max="100" step="1" value="50">
+                  </label>
+                  <label class="z-crop-row">
+                    <span>缩放 <b id="cropZVal">1.00x</b></span>
+                    <input id="cropZInput" type="range" min="1" max="2.5" step="0.05" value="1">
+                  </label>
+                </div>
+                <div class="z-hint">提示：点击照片即可选中该图位，按住拖拽可上下左右微调构图</div>
+              </section>
+
+              <section class="z-sec">
+                <div class="z-sec-head"><h2>纸张与智能取色 (WalkColor)</h2></div>
+                <div id="paperButtons" class="z-seg"></div>
+                <div id="smartSwatches" class="swatch-row"></div>
+                <div class="z-colors">
+                  <label>点缀色 <input id="accentColorInput" type="color" value="#b45309"></label>
+                  <label>自定义底色 <input id="customBgInput" type="color" value="#f7f4ec"></label>
+                  <button type="button" id="clearCustomBgBtn" class="z-link">恢复纸色</button>
+                </div>
+              </section>
+
+              <section class="z-sec">
+                <div class="z-sec-head"><h2>装饰元素</h2></div>
+                <div id="decorButtons" class="z-seg"></div>
+              </section>
+
+              <section class="z-sec">
+                <div class="z-sec-head">
+                  <h2>文字与手账记录</h2>
+                  <label class="z-check"><input id="inVerticalText" type="checkbox"> 竖排</label>
+                </div>
+                <div class="z-fields">
+                  <div class="z-field">
+                    <label for="pageTitleInput">本页标题</label>
+                    <input id="pageTitleInput" class="z-input" type="text">
+                  </div>
+                  <div class="z-field">
+                    <label for="pageNoteInput">随笔 / 图注</label>
+                    <textarea id="pageNoteInput" class="z-textarea" rows="3"></textarea>
+                  </div>
+                  <div class="z-field-row">
+                    <div class="z-field">
+                      <label for="pageTagInput">角标 / 地点日期</label>
+                      <input id="pageTagInput" class="z-input" type="text">
+                    </div>
+                    <div class="z-field">
+                      <label for="pageFontSel">字体</label>
+                      <select id="pageFontSel" class="z-select">
+                        <option value="serif">画册宋体</option>
+                        <option value="sans">日杂黑体</option>
+                        <option value="mono">打字机等宽</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="z-print-opt">
+                  <label class="z-check"><input id="inCropMarks" type="checkbox" checked> 导出 PDF 时显示印刷裁切线</label>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 3D FLIPBOOK READER OVERLAY -->
+  <div id="flipOverlay" class="flip-overlay" hidden>
+    <div class="flip-bar">
+      <div class="flip-title" id="flipBookTitle"></div>
+      <div class="flip-controls">
+        <button type="button" id="flipPrevBtn" class="z-btn">← 上一页</button>
+        <span id="flipCounter" class="flip-counter"></span>
+        <button type="button" id="flipNextBtn" class="z-btn">下一页 →</button>
+        <button type="button" id="flipCloseBtn" class="z-btn">关闭 (Esc)</button>
+      </div>
+    </div>
+    <div class="flip-stage">
+      <div id="flipBook" class="flip-book"></div>
+    </div>
+    <div class="flip-hint">点击书页左右侧或使用键盘 ← / → 翻页</div>
+  </div>
+
+  <!-- PRINT-READY CONTAINER (only visible when printing / saving PDF) -->
+  <div id="printContainer" class="print-container"></div>
+
+  <script src="data/site.js"></script>
+  <script src="assets/zine.js"></script>
+</body>
+</html>

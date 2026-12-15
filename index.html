@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>山山而川Sserc · 个人摄影作品集</title>
+  <meta name="description" content="个人摄影作品集与杂志封面工作室。">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var r = document.documentElement, pref = null, lang = null;
+      try { pref = localStorage.getItem("theme"); lang = localStorage.getItem("lang"); } catch (e) {}
+      var sys = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      r.dataset.theme = (pref === "light" || pref === "dark") ? pref : sys;
+      r.dataset.lang = (lang === "en" || lang === "zh") ? lang : "zh";
+      r.lang = r.dataset.lang === "zh" ? "zh-Hans" : "en";
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="index" aria-label="作品目录"></aside>
+    <div class="content">
+      <header class="topbar"></header>
+      <div class="side" aria-hidden="true"></div>
+      <main></main>
+    </div>
+  </div>
+  <script src="data/site.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
